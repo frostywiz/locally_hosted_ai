@@ -1,0 +1,17 @@
+
+Session Resume Point:
+
+Goal: Set up a private, local AI assistant with advanced capabilities.
+
+Components:
+- LLM Engine: Ollama (already installed).
+- Frontend/Interface: Open WebUI.
+- Desired Capabilities: Web search (RAG), local memory/document ingestion, and image generation.
+
+Current Status:
+- We've determined that Docker is the best way to install Open WebUI.
+- Docker is not currently installed.
+
+Next Step:
+- The user will install Docker.
+- Once Docker is installed and running, the next command is to pull and run the Open WebUI container.

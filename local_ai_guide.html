@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local AI Assistant Guide</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            line-height: 1.6;
+            margin: 2em;
+        }
+        h1, h2, h3, h4 {
+            color: #333;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 1em;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Local AI Assistant Guide</h1>
+    <p>This guide provides a complete set of instructions on how to set up and run your local AI assistant with Open WebUI, Ollama, and ComfyUI.</p>
+
+    <hr>
+
+    <h2>Section 1: First-Time Setup</h2>
+    <p>These are the steps to get everything set up for the first time.</p>
+
+    <h4>1. Install Docker Desktop for Windows</h4>
+    <p>Download and install Docker Desktop from the official website.</p>
+
+    <h4>2. Set up WSL (Ubuntu)</h4>
+    <p>Ensure you have WSL installed on your Windows machine, preferably with the Ubuntu distribution.</p>
+
+    <h4>3. Clone the ComfyUI Repository</h4>
+    <p>Open your WSL Ubuntu terminal and run:</p>
+    <pre><code>git clone https://github.com/comfyanonymous/ComfyUI.git</code></pre>
+
+    <h4>4. Install ComfyUI Dependencies</h4>
+    <p>In your WSL terminal, run the following commands to create a virtual environment and install the necessary packages:</p>
+    <pre><code>sudo apt install python3.12-venv
+python3 -m venv /home/cfrost/local-ai-project/ComfyUI/venv
+source /home/cfrost/local-ai-project/ComfyUI/venv/bin/activate
+pip install -r /home/cfrost/local-ai-project/ComfyUI/requirements.txt</code></pre>
+
+    <h4>5. Download the Stable Diffusion Model</h4>
+    <p>In your WSL terminal, run:</p>
+    <pre><code>wget -O /home/cfrost/local-ai-project/ComfyUI/models/checkpoints/v1-5-pruned-emaonly.ckpt https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.ckpt</code></pre>
+
+    <h4>6. Run Open WebUI for the First Time</h4>
+    <p>In a Windows CMD or PowerShell, run the following command to start Open WebUI. This will also create the persistent volume for your data.</p>
+    <pre><code>docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -e "ENABLE_IMAGE_GENERATION=True" -e "IMAGE_GENERATION_ENGINE=comfyui" -e "COMFYUI_BASE_URL=http://host.docker.internal:8188/" -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main</code></pre>
+
+    <h4>7. Configure Image Generation in Open WebUI</h4>
+    <ol>
+        <li>Go to <a href="http://localhost:3000">http://localhost:3000</a> and create your admin account.</li>
+        <li>Navigate to the <strong>Admin Panel</strong> -> <strong>Settings</strong> -> <strong>Image Generation</strong>.</li>
+        <li>Under <strong>"ComfyUI Workflow Nodes"</strong>, find the <strong>"Prompt*"</strong> text.</li>
+        <li>In the <strong>"Node Ids"</strong> field next to it, enter the number <strong><code>6</code></strong>.</li>
+        <li>Save the settings.</li>
+    </ol>
+
+    <hr>
+
+    <h2>Section 2: How to Run Your Local AI Assistant (Each Time)</h2>
+
+    <h4>Step 1: Start the Ollama Server</h4>
+    <p>In a Windows CMD or PowerShell, run:</p>
+    <pre><code>ollama serve</code></pre>
+
+    <h4>Step 2: Start the ComfyUI Server</h4>
+    <p>In your WSL Ubuntu terminal, run:</p>
+    <pre><code>source /home/cfrost/local-ai-project/ComfyUI/venv/bin/activate
+python3 /home/cfrost/local-ai-project/ComfyUI/main.py --listen</code></pre>
+
+    <h4>Step 3: Start the Open WebUI Container</h4>
+    <p>In a Windows CMD or PowerShell, run:</p>
+    <pre><code>docker start open-webui</code></pre>
+
+    <h4>Step 4: Access Open WebUI</h4>
+    <p>Open your web browser and go to <a href="http://localhost:3000">http://localhost:3000</a>.</p>
+
+    <hr>
+
+    <h2>Section 3: How to Stop Your Local AI Assistant</h2>
+    <ul>
+        <li><strong>Stop Open WebUI:</strong> In a Windows CMD or PowerShell, run <code>docker stop open-webui</code>.</li>
+        <li><strong>Stop ComfyUI & Ollama:</strong> In the terminals where they are running, press <code>Ctrl+C</code>.</li>
+    </ul>
+
+    <hr>
+
+    <h2>Section 4: Troubleshooting</h2>
+    <ul>
+        <li><strong>Problem:</strong> Image generation is failing.<br><strong>Solution:</strong> Ensure ComfyUI is running with the <code>--listen</code> flag.</li>
+        <li><strong>Problem:</strong> Generated images are random or do not match the prompt.<br><strong>Solution:</strong> Ensure the "Positive Prompt Input" in Open WebUI's image generation settings is correctly mapped to node <code>6</code>.</li>
+        <li><strong>Problem:</strong> Image generation is stuck on a previous prompt.<br><strong>Solution:</strong> Stop and restart all components (Ollama, ComfyUI, and Open WebUI).</li>
+    </ul>
+
+    <hr>
+
+    <h2>Section 5: Feature Tests</h2>
+    <ul>
+        <li><strong>Image Generation:</strong> Use the image generation toggle and a detailed prompt like: "A majestic, bioluminescent jellyfish floating through a surreal, underwater forest of glowing coral..."</li>
+        <li><strong>Document Analysis (RAG):</strong> Upload a <code>.txt</code> file and ask questions about its content.</li>
+        <li><strong>Coding:</strong> Use a model like <code>llama3:instruct</code> and ask it to write a function.</li>
+        <li><strong>Web Search:</strong> Use the <code>#</code> command followed by a URL to summarize a web page or YouTube video.</li>
+    </ul>
+
+</body>
+</html>
